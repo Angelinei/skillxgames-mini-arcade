@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skillxgames Mini Arcade</title>
+  <meta name="description" content="4 tiny open-source browser games for sharp minds, by Skillxgames. Play free, no sign-up.">
+  <meta property="og:title" content="Skillxgames Mini Arcade">
+  <meta property="og:description" content="4 tiny games for sharp minds. Play free in your browser.">
+  <meta property="og:image" content="assets/preview.png">
+  <link rel="icon" href="assets/mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/arcade.css">
+  <style>
+    .hero {
+      display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center;
+      background: var(--panel); border: 2px solid var(--line); border-radius: 24px; padding: 32px;
+    }
+    .hero h1 { font-family: var(--pixel); font-size: clamp(20px, 4.4vw, 34px); line-height: 1.35; margin: 16px 0 12px; }
+    .hero h1 em { font-style: normal; color: var(--mint); }
+    .hero p { color: var(--muted); font-size: 18px; line-height: 1.5; margin: 0; max-width: 520px; }
+    .hero img { width: 190px; image-rendering: pixelated; animation: bob 2.4s ease-in-out infinite; }
+    @keyframes bob { 50% { transform: translateY(-8px); } }
+
+    .section { display: flex; align-items: center; gap: 14px; margin: 36px 0 16px; }
+    .section i { width: 14px; height: 14px; background: var(--pink); }
+    .section h2 { font: 800 16px var(--mono); letter-spacing: 4px; margin: 0; }
+    .section hr { flex: 1; border: 0; border-top: 2px solid var(--line); }
+
+    .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+    .card {
+      position: relative; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: var(--ink);
+      background: var(--panel); border: 2px solid var(--line); border-radius: 18px; padding: 22px 20px 18px;
+      transition: transform .12s, border-color .12s;
+    }
+    .card::before { content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 6px; border-radius: 0 0 4px 4px; background: var(--c); }
+    .card:hover, .card:focus-visible { transform: translateY(-4px); border-color: var(--c); outline: none; }
+    .card .icon { font-size: 34px; }
+    .card h3 { font-family: var(--pixel); font-size: 13px; line-height: 1.5; margin: 0; }
+    .card p { margin: 0; color: var(--muted); line-height: 1.45; font-size: 15px; }
+    .card .meta { margin-top: auto; display: flex; justify-content: space-between; font: 700 12px var(--mono); letter-spacing: 1px; color: var(--c); }
+
+    .more {
+      margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+      background: linear-gradient(135deg, rgba(255,79,163,.18), rgba(156,123,255,.18)); border: 2px solid var(--line);
+      border-radius: 20px; padding: 24px;
+    }
+    .more b { font-family: var(--pixel); font-size: 15px; line-height: 1.6; }
+    .more p { margin: 6px 0 0; color: var(--muted); }
+    footer { margin-top: 32px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+    @media (max-width: 640px) {
+      .hero { grid-template-columns: 1fr; text-align: center; padding: 24px; }
+      .hero img { width: 140px; margin: 0 auto; grid-row: 1; }
+      .hero p { margin: 0 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { .hero img { animation: none; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <span class="tag">▶ PRESS START</span>
+      <h1>SKILLXGAMES<br><em>MINI ARCADE</em></h1>
+      <p>4 tiny games for sharp minds. Free, no sign-up, open source. Pick one and beat your high score.</p>
+    </div>
+    <img src="assets/mascot.png" alt="The Skillxgames mascot waving, with a headset and a laptop">
+  </header>
+
+  <div class="section"><i></i><h2>CHOOSE A GAME</h2><hr></div>
+
+  <nav class="games" aria-label="Games">
+    <a class="card" href="games/math-blitz.html" style="--c: var(--mint)">
+      <span class="icon" aria-hidden="true">➗</span>
+      <h3>MATH BLITZ</h3>
+      <p>60 seconds of mental math. Keep the combo alive.</p>
+      <span class="meta"><span>MENTAL MATH</span><span data-best="math-blitz"></span></span>
+    </a>
+    <a class="card" href="games/memory-grid.html" style="--c: var(--violet)">
+      <span class="icon" aria-hidden="true">🧠</span>
+      <h3>MEMORY GRID</h3>
+      <p>Remember the glowing tiles. The grid keeps growing.</p>
+      <span class="meta"><span>MEMORY</span><span data-best="memory-grid"></span></span>
+    </a>
+    <a class="card" href="games/color-clash.html" style="--c: var(--pink)">
+      <span class="icon" aria-hidden="true">🎨</span>
+      <h3>COLOR CLASH</h3>
+      <p>Tap the ink, not the word. Your brain will protest.</p>
+      <span class="meta"><span>FOCUS</span><span data-best="color-clash"></span></span>
+    </a>
+    <a class="card" href="games/pattern-hunter.html" style="--c: var(--yellow)">
+      <span class="icon" aria-hidden="true">🔢</span>
+      <h3>PATTERN HUNTER</h3>
+      <p>Crack the number rule and find what comes next.</p>
+      <span class="meta"><span>LOGIC</span><span data-best="pattern-hunter"></span></span>
+    </a>
+  </nav>
+
+  <section class="more">
+    <div>
+      <b>WANT MORE? 285 GAMES ARE WAITING.</b>
+      <p>A community, a feed, records for everything… and a pixel dragon to adopt.</p>
+    </div>
+    <a class="btn pink" href="https://skillxgames.com/">Play on Skillxgames →</a>
+  </section>
+
+  <footer>
+    Made with ♥ by <a href="https://github.com/Angelinei">Angéline Poitout</a> ·
+    <a href="https://github.com/Angelinei/skillxgames-mini-arcade">source code</a> (MIT) ·
+    <a href="https://www.youtube.com/@skillxgames">YouTube</a><br>
+    Small games, sharp minds.
+  </footer>
+</div>
+
+<script src="js/arcade.js"></script>
+<script>
+  document.querySelectorAll("[data-best]").forEach((el) => {
+    const b = Arcade.best(el.dataset.best);
+    el.textContent = b ? `BEST ${b}` : "NEW";
+  });
+</script>
+</body>
+</html>

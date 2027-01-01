@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory Grid · Skillxgames Mini Arcade</title>
+  <meta name="description" content="Memorize the glowing tiles, then find them again. The grid keeps growing.">
+  <link rel="icon" href="../assets/mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/arcade.css">
+  <style>
+    .grid { display: grid; gap: 8px; width: min(100%, 380px); }
+    .cell {
+      aspect-ratio: 1; border-radius: 10px; border: 2px solid var(--line); background: var(--panel-2);
+      cursor: pointer; padding: 0; transition: background .12s, transform .12s;
+    }
+    .cell:disabled { cursor: default; }
+    .cell.lit { background: var(--violet); border-color: var(--violet); box-shadow: 0 0 18px rgba(156,123,255,.6); }
+    .cell.hit { background: var(--mint); border-color: var(--mint); }
+    .cell.miss { background: var(--red); border-color: var(--red); }
+    .cell.reveal { background: transparent; border: 2px dashed var(--violet); }
+    .lives { font-size: 22px; letter-spacing: 4px; }
+    .phase { font: 700 14px var(--mono); letter-spacing: 2px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="../index.html">← ARCADE</a>
+    <button class="icon-btn" id="mute" type="button"></button>
+  </div>
+
+  <main class="game">
+    <h1>MEMORY GRID</h1>
+    <p class="skill">Visual memory · attention span</p>
+    <div class="hud">
+      <div class="stat"><b id="level">1</b><span>level</span></div>
+      <div class="stat"><b id="tiles">3</b><span>tiles</span></div>
+      <div class="stat"><b class="lives" id="lives">♥♥♥</b><span>lives</span></div>
+      <div class="stat"><b id="best">0</b><span>best level</span></div>
+    </div>
+
+    <div class="stage">
+      <div class="phase" id="phase" aria-live="polite">WATCH…</div>
+      <div class="grid" id="grid"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </div>
+
+    <section class="screen" id="start">
+      <img src="../assets/mascot.png" alt="">
+      <h2>MEMORY GRID</h2>
+      <p>Some tiles light up for a moment. Remember them, then tap them all. Each level adds a tile, and the grid grows. Three wrong taps and it's over.</p>
+      <button class="btn" id="go" type="button">▶ Press start</button>
+    </section>
+
+    <section class="screen" id="over" hidden>
+      <h2>GAME OVER</h2>
+      <div class="big" data-score>0</div>
+      <p><span data-label>level</span> · best <b data-best>0</b></p>
+      <div class="newbest" data-newbest hidden>★ NEW HIGH SCORE ★</div>
+      <p data-note></p>
+      <div class="row">
+        <button class="btn" id="again" type="button">↻ Play again</button>
+        <a class="btn pink" href="https://skillxgames.com/">More games</a>
+      </div>
+    </section>
+  </main>
+
+  <p class="cta">Liked it? <a href="https://skillxgames.com/">Skillxgames</a> has 285 more small games for sharp minds.</p>
+</div>
+
+<script src="../js/arcade.js"></script>
+<script>
+(() => {
+  const GAME = "memory-grid";
+  const $ = (id) => document.getElementById(id);
+  let level = 1, lives = 3, targets = new Set(), found = 0, accepting = false, cells = [];
+
+  Arcade.muteButton($("mute"));
+  $("best").textContent = Arcade.best(GAME);
+
+  const tilesFor = (lvl) => lvl + 2;                         // 3, 4, 5…
+  const sizeFor = (n) => (n <= 5 ? 3 : n <= 8 ? 4 : n <= 12 ? 5 : 6);
+
+  function build() {
+    const n = tilesFor(level), size = sizeFor(n);
+    const grid = $("grid");
+    grid.innerHTML = ""; grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+    cells = [];
+    for (let i = 0; i < size * size; i++) {
+      const c = document.createElement("button");
+      c.type = "button"; c.className = "cell"; c.disabled = true;
+      c.setAttribute("aria-label", `tile ${i + 1}`);
+      c.addEventListener("click", () => tap(i));
+      grid.appendChild(c); cells.push(c);
+    }
+    targets = new Set(Arcade.shuffle([...Array(size * size).keys()]).slice(0, n));
+    found = 0;
+    $("level").textContent = level; $("tiles").textContent = n;
+    $("lives").textContent = "♥".repeat(lives) + "·".repeat(3 - lives);
+  }
+
+  function show() {
+    accepting = false;
+    $("phase").textContent = "WATCH…";
+    targets.forEach((i) => cells[i].classList.add("lit"));
+    const ms = 900 + targets.size * 180;
+    setTimeout(() => {
+      targets.forEach((i) => cells[i].classList.remove("lit"));
+      cells.forEach((c) => (c.disabled = false));
+      accepting = true; $("phase").textContent = "YOUR TURN!";
+    }, ms);
+  }
+
+  function tap(i) {
+    if (!accepting || cells[i].classList.contains("hit") || cells[i].classList.contains("miss")) return;
+    if (targets.has(i)) {
+      cells[i].classList.add("hit"); found++; Arcade.sfx.tick();
+      if (found === targets.size) {
+        accepting = false; Arcade.sfx.ok();
+        $("feedback").className = "feedback ok"; $("feedback").textContent = "PERFECT!";
+        level++; setTimeout(round, 700);
+      }
+    } else {
+      cells[i].classList.add("miss"); lives--; Arcade.sfx.ko(); Arcade.shake($("grid"));
+      $("lives").textContent = "♥".repeat(lives) + "·".repeat(3 - lives);
+      $("feedback").className = "feedback ko"; $("feedback").textContent = lives ? "OOPS!" : "";
+      if (!lives) {
+        accepting = false;
+        targets.forEach((t) => { if (!cells[t].classList.contains("hit")) cells[t].classList.add("reveal"); });
+        setTimeout(end, 1100);
+      }
+    }
+  }
+
+  function round() { $("feedback").textContent = ""; build(); setTimeout(show, 400); }
+
+  function start() {
+    level = 1; lives = 3;
+    $("start").hidden = true; $("over").hidden = true;
+    Arcade.sfx.start(); round();
+  }
+
+  function end() {
+    Arcade.gameOver($("over"), { game: GAME, score: level, label: "level reached",
+      note: `You remembered ${tilesFor(level) - 1} tiles at once.` });
+    $("best").textContent = Arcade.best(GAME);
+  }
+
+  $("go").addEventListener("click", start);
+  $("again").addEventListener("click", start);
+})();
+</script>
+</body>
+</html>

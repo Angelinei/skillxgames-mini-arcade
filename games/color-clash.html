@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Color Clash · Skillxgames Mini Arcade</title>
+  <meta name="description" content="Tap the ink color, not the word. 30 seconds to beat your brain.">
+  <link rel="icon" href="../assets/mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/arcade.css">
+  <style>
+    .word { font-family: var(--pixel); font-size: clamp(32px, 10vw, 60px); letter-spacing: 3px; min-height: 80px; }
+    .rule { font: 700 14px var(--mono); letter-spacing: 2px; color: var(--muted); }
+    .choices { display: grid; grid-template-columns: repeat(2, minmax(130px, 1fr)); gap: 12px; width: min(100%, 420px); }
+    .choice {
+      display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 14px; cursor: pointer;
+      background: var(--panel-2); border: 2px solid var(--line); color: var(--ink); font: 700 16px var(--mono); letter-spacing: 1px;
+    }
+    .choice i { width: 28px; height: 28px; border-radius: 8px; flex: none; }
+    .choice kbd { margin-left: auto; color: var(--muted); font: 700 12px var(--mono); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="../index.html">← ARCADE</a>
+    <button class="icon-btn" id="mute" type="button"></button>
+  </div>
+
+  <main class="game">
+    <h1>COLOR CLASH</h1>
+    <p class="skill">Inhibition · focus · reaction time</p>
+    <div class="hud">
+      <div class="stat"><b id="score">0</b><span>score</span></div>
+      <div class="stat"><b id="streak">0</b><span>streak</span></div>
+      <div class="stat"><b id="time">30</b><span>seconds</span></div>
+      <div class="stat"><b id="best">0</b><span>best</span></div>
+    </div>
+    <div class="timebar" id="bar"><i></i></div>
+
+    <div class="stage">
+      <div class="rule">TAP THE <u>INK</u> COLOR</div>
+      <div class="word" id="word" aria-live="polite"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+
+    <section class="screen" id="start">
+      <img src="../assets/mascot.png" alt="">
+      <h2>COLOR CLASH</h2>
+      <p>A color name appears, painted in a color. Tap the color of the <b>ink</b>, not the word your brain wants to read. A wrong tap costs 3 seconds. Keys 1 to 4 work too.</p>
+      <button class="btn" id="go" type="button">▶ Press start</button>
+    </section>
+
+    <section class="screen" id="over" hidden>
+      <h2>TIME'S UP!</h2>
+      <div class="big" data-score>0</div>
+      <p><span data-label>points</span> · best <b data-best>0</b></p>
+      <div class="newbest" data-newbest hidden>★ NEW HIGH SCORE ★</div>
+      <p data-note></p>
+      <div class="row">
+        <button class="btn" id="again" type="button">↻ Play again</button>
+        <a class="btn pink" href="https://skillxgames.com/">More games</a>
+      </div>
+    </section>
+  </main>
+
+  <p class="cta">Liked it? <a href="https://skillxgames.com/">Skillxgames</a> has 285 more small games for sharp minds.</p>
+</div>
+
+<script src="../js/arcade.js"></script>
+<script>
+(() => {
+  const GAME = "color-clash";
+  const $ = (id) => document.getElementById(id);
+  const COLORS = [
+    { name: "PINK", hex: "#ff4fa3" },
+    { name: "MINT", hex: "#3be8b0" },
+    { name: "GOLD", hex: "#ffd23f" },
+    { name: "SKY",  hex: "#5cc8ff" },
+  ];
+  let score = 0, streak = 0, right = 0, wrong = 0, ink = 0, playing = false, clock = null;
+
+  Arcade.muteButton($("mute"));
+  $("best").textContent = Arcade.best(GAME);
+
+  COLORS.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "choice";
+    b.innerHTML = `<i style="background:${c.hex}"></i>${c.name}<kbd>${i + 1}</kbd>`;
+    b.addEventListener("click", () => answer(i));
+    $("choices").appendChild(b);
+  });
+
+  function next() {
+    const word = Arcade.rand(0, 3);
+    do { ink = Arcade.rand(0, 3); } while (ink === word && Math.random() < 0.8); // mostly mismatched
+    $("word").textContent = COLORS[word].name;
+    $("word").style.color = COLORS[ink].hex;
+  }
+
+  function answer(i) {
+    if (!playing) return;
+    if (i === ink) {
+      streak++; right++; score += 1 + Math.floor(streak / 5);          // bonus every 5 in a row
+      $("feedback").className = "feedback ok"; $("feedback").textContent = streak % 5 === 0 ? `STREAK ${streak}!` : "";
+      Arcade.sfx.ok(); Arcade.pop($("word"));
+    } else {
+      streak = 0; wrong++; clock.sub(3);
+      $("feedback").className = "feedback ko"; $("feedback").textContent = "−3 SECONDS";
+      Arcade.sfx.ko(); Arcade.shake($("word"));
+    }
+    $("score").textContent = score; $("streak").textContent = streak;
+    next();
+  }
+
+  document.addEventListener("keydown", (e) => { if (/^[1-4]$/.test(e.key)) answer(Number(e.key) - 1); });
+
+  function start() {
+    score = streak = right = wrong = 0; playing = true;
+    $("score").textContent = 0; $("streak").textContent = 0; $("feedback").textContent = "";
+    $("start").hidden = true; $("over").hidden = true;
+    Arcade.sfx.start(); next();
+    clock = Arcade.timer(30, $("bar"), (s) => { $("time").textContent = Math.max(0, s); }, end);
+  }
+
+  function end() {
+    playing = false;
+    const acc = right + wrong ? Math.round((100 * right) / (right + wrong)) : 0;
+    Arcade.gameOver($("over"), { game: GAME, score, note: `${right} right · ${acc}% accuracy` });
+    $("best").textContent = Arcade.best(GAME);
+  }
+
+  $("go").addEventListener("click", start);
+  $("again").addEventListener("click", start);
+})();
+</script>
+</body>
+</html>
