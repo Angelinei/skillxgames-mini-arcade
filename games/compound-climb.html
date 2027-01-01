@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compound Climb Lite · Skillxgames Mini Arcade</title>
+  <meta name="description" content="Invest early, late or not at all. Watch three lives grow over 40 years and beat the inflation monster. A lite version of the Skillxgames star game.">
+  <link rel="icon" href="../assets/mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/arcade.css">
+  <style>
+    .stage { align-items: stretch; justify-content: flex-start; }
+    .friends { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .friend { background: var(--panel-2); border: 2px solid var(--line); border-radius: 16px; padding: 16px; border-top: 6px solid var(--c); }
+    .friend h3 { margin: 0 0 4px; font-family: var(--pixel); font-size: 13px; line-height: 1.5; }
+    .friend .sub { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    .friend label { display: block; font: 700 11px var(--mono); letter-spacing: 1.5px; color: var(--muted); margin: 10px 0 6px; }
+    .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .opt {
+      border: 2px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px;
+      padding: 8px 10px; font: 700 14px var(--mono); cursor: pointer;
+    }
+    .opt[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #1b1433; }
+    .note { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0; }
+    .actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+    .board { display: grid; gap: 12px; }
+    .lane { display: grid; grid-template-columns: 90px 1fr 150px; gap: 12px; align-items: center; }
+    .lane b { font-family: var(--pixel); font-size: 11px; }
+    .track { height: 30px; background: var(--bg); border-radius: 8px; overflow: hidden; position: relative; }
+    .fill { height: 100%; width: 0; background: var(--c); border-radius: 8px; transition: width .6s ease-out; }
+    .fill.cash { background: repeating-linear-gradient(45deg, var(--c), var(--c) 6px, transparent 6px, transparent 12px); }
+    .money { font: 700 15px var(--mono); text-align: right; }
+    .money small { display: block; color: var(--muted); font-size: 11px; }
+    .year { text-align: center; font-family: var(--pixel); font-size: clamp(14px, 3.5vw, 20px); color: var(--yellow); }
+    .monster { text-align: center; color: var(--muted); font-size: 14px; }
+
+    .crash { background: rgba(255,90,90,.1); border: 2px solid var(--red); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
+    .crash h3 { margin: 0; font-family: var(--pixel); font-size: 13px; color: var(--red); line-height: 1.5; }
+    .crash .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .crash .row span { min-width: 80px; font-weight: 700; }
+    .recap { display: grid; gap: 8px; width: 100%; max-width: 460px; text-align: left; }
+    .recap div { display: flex; justify-content: space-between; gap: 10px; background: var(--panel-2); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+    @media (max-width: 560px) { .lane { grid-template-columns: 70px 1fr; } .money { grid-column: 1 / -1; text-align: left; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="../index.html">← ARCADE</a>
+    <button class="icon-btn" id="mute" type="button"></button>
+  </div>
+
+  <main class="game">
+    <h1>COMPOUND CLIMB <span style="color:var(--mint)">LITE</span></h1>
+    <p class="skill">Adventure · Money sense · the Skillxgames star game</p>
+    <div class="hud">
+      <div class="stat"><b id="age">25</b><span>age</span></div>
+      <div class="stat"><b id="score">0</b><span>score</span></div>
+      <div class="stat"><b id="best">0</b><span>best</span></div>
+    </div>
+
+    <div class="stage" id="stage" aria-live="polite"></div>
+
+    <section class="screen" id="start">
+      <img src="../assets/mascot.png" alt="">
+      <h2>COMPOUND CLIMB</h2>
+      <p>Nina, Omar and Lou are 25. For each friend, pick when they start investing and how much a month. Then fast-forward 40 years through example market years. When a crash hits, hold or panic-sell. Your score: everyone's money at 65, after inflation (1 point per $100).</p>
+      <button class="btn" id="go" type="button">▶ Press start</button>
+    </section>
+
+    <section class="screen" id="over" hidden>
+      <h2>AGE 65: RETIREMENT!</h2>
+      <div class="big" data-score>0</div>
+      <p><span data-label>points</span> · best <b data-best>0</b></p>
+      <div class="newbest" data-newbest hidden>★ NEW HIGH SCORE ★</div>
+      <div class="recap" id="recap"></div>
+      <p data-note></p>
+      <div class="row">
+        <button class="btn" id="again" type="button">↻ Play again</button>
+        <a class="btn pink" href="https://skillxgames.com/play/compound-climb">Full game</a>
+      </div>
+    </section>
+  </main>
+
+  <p class="cta">This is a lite demo. The full <a href="https://skillxgames.com/play/compound-climb">Compound Climb</a> and 288 more games are on Skillxgames.</p>
+</div>
+
+<script src="../js/arcade.js"></script>
+<script>
+(() => {
+  const GAME = "compound-climb";
+  const $ = (id) => document.getElementById(id);
+  const stage = $("stage");
+  const INFLATION = 0.025, BANK = 0.01, YEARS = 40;
+  // Later starts can afford more each month. "Bank" = never invests, saves in a savings account.
+  const PLANS = { 25: [100, 150, 200], 35: [150, 250, 350], 45: [250, 400, 500], bank: [100, 150, 200] };
+  const FRIENDS = [
+    { name: "Nina", c: "var(--pink)" },
+    { name: "Omar", c: "var(--mint)" },
+    { name: "Lou",  c: "var(--yellow)" },
+  ];
+  let friends, returns, crashes, year, busy;
+
+  Arcade.muteButton($("mute"));
+  $("best").textContent = Arcade.best(GAME);
+
+  const usd = (n) => "$" + Math.round(n).toLocaleString("en-US");
+  const real = (n, y) => n / (1 + INFLATION) ** y;
+
+  // Example market years (not real data): mostly up, three crashes, each followed by a rebound.
+  function makeMarket() {
+    const r = Array.from({ length: YEARS }, () => Arcade.rand(4, 12) / 100);
+    const at = [Arcade.rand(6, 12), Arcade.rand(17, 25), Arcade.rand(29, 35)];
+    at.forEach((y) => { r[y] = -Arcade.rand(25, 35) / 100; r[y + 1] = Arcade.rand(18, 26) / 100; r[y + 2] = Arcade.rand(10, 16) / 100; });
+    return [r, new Set(at)];
+  }
+
+  // ---------- 1. plans ----------
+  function setup() {
+    const defaults = [[25, 150], [35, 250], ["bank", 150]];   // three different plans to compare
+    friends = FRIENDS.map((f, i) => ({ ...f, start: defaults[i][0], monthly: defaults[i][1], inv: 0, cash: 0, cashYears: 0, put: 0 }));
+    $("age").textContent = 25;
+    stage.innerHTML = `
+      <p class="note">Tip: later starters can put in more each month. "Bank" never invests: the money sits in a savings account at 1%.</p>
+      <div class="friends">${friends.map((f, i) => `
+        <div class="friend" style="--c:${f.c}">
+          <h3>${f.name.toUpperCase()}</h3>
+          <p class="sub" id="put-${i}"></p>
+          <label>STARTS AT</label>
+          <div class="opts" data-kind="start" data-i="${i}">
+            ${["25", "35", "45", "bank"].map((a) => `<button class="opt" type="button" data-v="${a}">${a === "bank" ? "Bank" : a}</button>`).join("")}
+          </div>
+          <label>EVERY MONTH</label>
+          <div class="opts" data-kind="monthly" data-i="${i}"></div>
+        </div>`).join("")}
+      </div>
+      <div class="actions"><button class="btn" id="ff" type="button">▶ Fast-forward 40 years</button></div>`;
+    stage.querySelectorAll('[data-kind="start"]').forEach((g) => g.addEventListener("click", (e) => {
+      const b = e.target.closest(".opt"); if (!b) return;
+      const f = friends[g.dataset.i]; f.start = b.dataset.v === "bank" ? "bank" : Number(b.dataset.v);
+      f.monthly = PLANS[f.start][1]; paintPlans(); Arcade.sfx.tick();
+    }));
+    stage.querySelectorAll('[data-kind="monthly"]').forEach((g) => g.addEventListener("click", (e) => {
+      const b = e.target.closest(".opt"); if (!b) return;
+      friends[g.dataset.i].monthly = Number(b.dataset.v); paintPlans(); Arcade.sfx.tick();
+    }));
+    $("ff").addEventListener("click", run);
+    paintPlans();
+  }
+
+  function paintPlans() {
+    friends.forEach((f, i) => {
+      stage.querySelectorAll(`[data-kind="start"][data-i="${i}"] .opt`).forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.v === String(f.start))));
+      stage.querySelector(`[data-kind="monthly"][data-i="${i}"]`).innerHTML = PLANS[f.start].map((m) =>
+        `<button class="opt" type="button" data-v="${m}" aria-pressed="${m === f.monthly}">$${m}</button>`).join("");
+      const years = f.start === "bank" ? 40 : 65 - f.start;
+      $(`put-${i}`).textContent = `Puts in ${usd(f.monthly * 12 * years)} over ${years} years`;
+    });
+  }
+
+  // ---------- 2. fast-forward ----------
+  function run() {
+    [returns, crashes] = makeMarket();
+    year = 0; busy = false;
+    stage.innerHTML = `
+      <div class="year" id="yr">AGE 25</div>
+      <div class="board">${friends.map((f, i) => `
+        <div class="lane" style="--c:${f.c}">
+          <b>${f.name.toUpperCase()}</b>
+          <div class="track"><div class="fill" id="fill-${i}"></div></div>
+          <div class="money" id="m-${i}">$0<small>today's money</small></div>
+        </div>`).join("")}
+      </div>
+      <p class="monster" id="monster">👾 The inflation monster eats 2.5% of your money's value every year.</p>
+      <div id="event"></div>
+      <div class="actions"><button class="btn" id="next" type="button">▶ Next decade</button></div>`;
+    $("next").addEventListener("click", decade);
+    Arcade.sfx.start();
+    paintBoard();
+  }
+
+  function step() {
+    const age = 25 + year, r = returns[year];
+    friends.forEach((f) => {
+      if (f.start === "bank") { f.cash = (f.cash + f.monthly * 12) * (1 + BANK); f.put += f.monthly * 12; return; }
+      const saving = age >= f.start ? f.monthly * 12 : 0;
+      f.put += saving;
+      if (f.cashYears > 0) {
+        f.cash = (f.cash + saving) * (1 + BANK);
+        if (--f.cashYears === 0) { f.inv += f.cash; f.cash = 0; }   // back in the market after two years
+      } else {
+        f.inv = (f.inv + saving) * (1 + r);
+      }
+    });
+    year++;
+  }
+
+  function decade() {
+    if (busy) return;
+    const stop = Math.min(YEARS, year + 10);
+    while (year < stop) {
+      if (crashes.has(year)) { paintBoard(); return crash(); }
+      step();
+    }
+    paintBoard(); Arcade.sfx.ok();
+    if (year >= YEARS) return finish();
+  }
+
+  function crash() {
+    busy = true;
+    const drop = Math.round(-returns[year] * 100);
+    const invested = friends.map((f, i) => ({ f, i })).filter(({ f }) => f.start !== "bank" && f.inv > 0 && f.cashYears === 0);
+    $("next").hidden = invested.length > 0;
+    Arcade.sfx.ko(); Arcade.shake(stage);
+    if (!invested.length) { step(); busy = false; $("event").innerHTML = `<p class="note">📉 Markets fell ${drop}% at age ${24 + year}. Nobody was invested yet.</p>`; return; }
+    $("event").innerHTML = `
+      <div class="crash">
+        <h3>📉 CRASH! MARKETS FALL ${drop}% AT AGE ${25 + year}</h3>
+        <p class="note">Hold and ride it out, or sell? Selling keeps the money in cash for two years before it goes back in.</p>
+        ${invested.map(({ f, i }) => `
+          <div class="row" data-i="${i}"><span style="color:${f.c}">${f.name}</span>
+            <button class="opt" type="button" data-a="hold" aria-pressed="true" style="--c:var(--mint)">✊ Hold</button>
+            <button class="opt" type="button" data-a="sell" aria-pressed="false" style="--c:var(--red)">🏃 Panic-sell</button>
+          </div>`).join("")}
+        <div class="actions"><button class="btn pink" id="go-on" type="button">Continue</button></div>
+      </div>`;
+    const choice = {};
+    invested.forEach(({ i }) => (choice[i] = "hold"));
+    $("event").querySelectorAll(".row").forEach((row) => row.addEventListener("click", (e) => {
+      const b = e.target.closest(".opt"); if (!b) return;
+      choice[row.dataset.i] = b.dataset.a;
+      row.querySelectorAll(".opt").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    }));
+    $("go-on").addEventListener("click", () => {
+      invested.forEach(({ f, i }) => {
+        if (choice[i] === "sell") { f.inv *= (1 + returns[year] / 2); f.cash += f.inv; f.inv = 0; f.cashYears = 3; } // sold halfway down
+      });
+      // sellers sit in cash through the crash year and the two rebound years after it
+      const sold = invested.filter(({ i }) => choice[i] === "sell").map(({ f }) => f);
+      step();
+      $("event").innerHTML = sold.length
+        ? `<p class="note">${sold.map((f) => f.name).join(" & ")} sold and will miss the rebound. Let's see…</p>` : `<p class="note">Everyone held. Diamond hands! 💎</p>`;
+      busy = false; $("next").hidden = false; paintBoard();
+    });
+  }
+
+  function paintBoard() {
+    const totals = friends.map((f) => real(f.inv + f.cash, year));
+    const max = Math.max(50000, ...totals);
+    friends.forEach((f, i) => {
+      $(`fill-${i}`).style.width = (totals[i] / max) * 100 + "%";
+      $(`fill-${i}`).classList.toggle("cash", f.cashYears > 0 || f.start === "bank");
+      $(`m-${i}`).innerHTML = `${usd(totals[i])}<small>today's money</small>`;
+    });
+    $("yr").textContent = `AGE ${25 + year}`;
+    $("age").textContent = 25 + year;
+    const score = Math.round(totals.reduce((a, b) => a + b, 0) / 100);
+    $("score").textContent = score.toLocaleString("en-US");
+    if (year >= YEARS) { $("next").hidden = true; }
+  }
+
+  function finish() {
+    const rows = friends.map((f) => ({ f, end: real(f.inv + f.cash, YEARS) }));
+    const score = Math.round(rows.reduce((a, r) => a + r.end, 0) / 100);
+    $("recap").innerHTML = `<div><span>Friend · put in → at 65</span><b>today's money</b></div>` + rows.map(({ f, end }) =>
+      `<div><span style="color:${f.c}"><b>${f.name}</b> · ${usd(f.put)} → ${usd(f.inv + f.cash)}</span><b>${usd(end)}</b></div>`).join("");
+    const bestF = rows.reduce((a, b) => (b.end > a.end ? b : a));
+    const tip = bestF.f.start === 25 ? "Starting early did the heavy lifting: time beats big monthly amounts."
+      : "Try starting someone at 25: small amounts started early often beat bigger ones started later.";
+    setTimeout(() => {
+      Arcade.gameOver($("over"), { game: GAME, score, note: tip });
+      $("best").textContent = Arcade.best(GAME);
+    }, 700);
+  }
+
+  function start() { $("start").hidden = true; $("over").hidden = true; $("score").textContent = 0; setup(); }
+  $("go").addEventListener("click", start);
+  $("again").addEventListener("click", start);
+})();
+</script>
+</body>
+</html>

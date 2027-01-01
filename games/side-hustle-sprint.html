@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Side Hustle Sprint Lite · Skillxgames Mini Arcade</title>
+  <meta name="description" content="Turn a candle hobby into first sales in 30 days: price it, post it, ship it. A lite version of the Skillxgames adventure game.">
+  <link rel="icon" href="../assets/mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/arcade.css">
+  <style>
+    .stage { align-items: stretch; }
+    .phase { font: 700 13px var(--mono); letter-spacing: 2px; color: var(--yellow); }
+    .q { font-size: clamp(17px, 2.6vw, 20px); line-height: 1.5; margin: 0; }
+    .facts { margin: 0; padding: 14px 16px; background: var(--bg); border-radius: 12px; border: 2px dashed var(--line); line-height: 1.7; font-size: 15px; }
+    .facts b { color: var(--mint); }
+    .choices { display: grid; grid-template-columns: repeat(2, minmax(160px, 1fr)); gap: 12px; }
+    .choice {
+      text-align: left; padding: 14px 16px; border-radius: 14px; cursor: pointer; line-height: 1.35;
+      background: var(--panel-2); border: 2px solid var(--line); color: var(--ink); font: 600 16px var(--sans);
+    }
+    .choice.right { background: var(--mint); color: #1b1433; border-color: var(--mint); }
+    .choice.okish { background: var(--yellow); color: #1b1433; border-color: var(--yellow); }
+    .choice.wrong { background: var(--red); border-color: var(--red); }
+    .why { margin: 0; color: var(--muted); line-height: 1.55; min-height: 24px; }
+    .why b { color: var(--ink); }
+    .actions { display: flex; justify-content: flex-end; }
+    @media (max-width: 520px) { .choices { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="../index.html">← ARCADE</a>
+    <button class="icon-btn" id="mute" type="button"></button>
+  </div>
+
+  <main class="game">
+    <h1>SIDE HUSTLE SPRINT <span style="color:var(--mint)">LITE</span></h1>
+    <p class="skill">Adventure · small business · pricing & profit</p>
+    <div class="hud">
+      <div class="stat"><b id="score">0</b><span>score</span></div>
+      <div class="stat"><b id="step">1/7</b><span>task</span></div>
+      <div class="stat"><b id="lives">♥♥♥</b><span>lives</span></div>
+      <div class="stat"><b id="best">0</b><span>best</span></div>
+    </div>
+
+    <div class="stage" id="stage" aria-live="polite">
+      <div class="phase" id="phase"></div>
+      <p class="q" id="q"></p>
+      <p class="facts" id="facts"></p>
+      <div class="choices" id="choices"></div>
+      <p class="why" id="why"></p>
+      <div class="actions"><button class="btn" id="next" type="button" hidden>Next →</button></div>
+    </div>
+
+    <section class="screen" id="start">
+      <img src="../assets/mascot.png" alt="">
+      <h2>SIDE HUSTLE SPRINT</h2>
+      <p>You pour scented candles as a hobby. You have 30 days to make your first sales: work out the cost, set a price that survives the fees, pick where to sell and how to ship. 100 points for the best answer, 50 for one that works but isn't the best. A wrong answer costs one of 3 lives.</p>
+      <button class="btn" id="go" type="button">▶ Press start</button>
+    </section>
+
+    <section class="screen" id="over" hidden>
+      <h2 id="over-title">DAY 30!</h2>
+      <div class="big" data-score>0</div>
+      <p><span data-label>points</span> · best <b data-best>0</b></p>
+      <div class="newbest" data-newbest hidden>★ NEW HIGH SCORE ★</div>
+      <p data-note></p>
+      <div class="row">
+        <button class="btn" id="again" type="button">↻ Play again</button>
+        <a class="btn pink" href="https://skillxgames.com/play/side-hustle-sprint">Full game</a>
+      </div>
+    </section>
+  </main>
+
+  <p class="cta">This is a lite demo. The full <a href="https://skillxgames.com/play/side-hustle-sprint">Side Hustle Sprint</a> and 288 more games are on Skillxgames.</p>
+</div>
+
+<script src="../js/arcade.js"></script>
+<script>
+(() => {
+  const GAME = "side-hustle-sprint";
+  const $ = (id) => document.getElementById(id);
+  const money = (n) => "$" + (Math.round(n * 100) / 100).toFixed(2);
+  const FEE_PCT = 0.10, FEE_FIX = 0.30;         // marketplace: 10% + $0.30 per order
+  let tasks, idx, score, lives, answered;
+
+  Arcade.muteButton($("mute"));
+  $("best").textContent = Arcade.best(GAME);
+
+  // grade: 2 = best (100 pts), 1 = works but not best (50), 0 = wrong (−1 life)
+  function buildTasks() {
+    const [wax, makes] = Arcade.pick([[30, 12], [24, 8], [36, 12], [27, 9]]);
+    const waxEach = wax / makes, jarEach = 1.5, extras = 0.6;
+    const cost = waxEach + jarEach + extras;
+    const profitAt = (p) => p * (1 - FEE_PCT) - FEE_FIX - cost;
+    const P = Arcade.pick([16, 18, 20]);
+    const profit = profitAt(P);
+    let pBest = 6; while (profitAt(pBest) / pBest < 0.45) pBest += 2;
+    const P5 = pBest + 2;
+    const ch = [
+      { label: "Marketplace (20 sales)", v: 20 * profitAt(P5) },
+      { label: "Your own shop site (9 sales)", v: 9 * (P5 * 0.97 - cost) - 15 },
+      { label: "Weekend craft fair (14 sales)", v: 14 * (P5 - cost) - 70 },
+    ].sort((a, b) => b.v - a.v);
+    const pot = 40, breakEven = Math.ceil(pot / profit);
+
+    return [
+      { phase: "DAY 1 · COST PER ITEM",
+        q: "How much wax goes into one candle, in money?",
+        facts: `A <b>$${wax}</b> block of soy wax makes <b>${makes}</b> candles.`,
+        choices: [[money(waxEach), 2], [money(wax / 10), 0], [money(wax), 0], [money(waxEach * 2), 0]],
+        why: `Divide the pack by what it makes: $${wax} ÷ ${makes} = <b>${money(waxEach)}</b> per candle. Not by 10, not the whole block.` },
+      { phase: "DAY 3 · COST PER ITEM",
+        q: "What does one candle cost you to make?",
+        facts: `Wax: <b>${money(waxEach)}</b> per candle · jars: <b>12 for $18</b> · wick + fragrance: <b>$0.60</b> per candle · a melting pot you buy once: <b>$${pot}</b>.`,
+        choices: [[money(cost), 2], [money(cost + pot), 0], [money(waxEach + jarEach), 0], [money(cost + pot / 10), 0]],
+        why: `${money(waxEach)} + ${money(jarEach)} (jar) + $0.60 = <b>${money(cost)}</b>. The melting pot is a one-off tool: it's paid back over sales, it's not part of the cost per candle.` },
+      { phase: "DAY 8 · PRICE WITH FEES",
+        q: `You list a candle at $${P} on a marketplace. What's your profit per order?`,
+        facts: `Marketplace fee: <b>10%</b> of the price <b>+ $0.30</b> per order · cost per candle: <b>${money(cost)}</b>.`,
+        choices: [[money(profit), 2], [money(P - cost), 0], [money(P * 0.9 - cost), 0], [money(P * 0.9 - FEE_FIX), 0]],
+        why: `$${P} − ${money(P * FEE_PCT)} (10%) − $0.30 − ${money(cost)} = <b>${money(profit)}</b>. Fees eat more than you think.` },
+      { phase: "DAY 12 · PRICE WITH FEES",
+        q: "Buyers compare prices. Which price keeps at least a 45% margin while staying as affordable as possible?",
+        facts: `Margin = profit ÷ price · same fees (10% + $0.30) · cost <b>${money(cost)}</b>.`,
+        choices: [[`$${pBest}`, 2], [`$${pBest + 6}`, 1], [`$${pBest - 2}`, 0], [`$${pBest - 4}`, 0]],
+        why: `At $${pBest} the margin is <b>${Math.round((profitAt(pBest) / pBest) * 100)}%</b>. $${pBest + 6} works too, but it's pricier than it needs to be. $${pBest - 2} only makes ${Math.round((profitAt(pBest - 2) / (pBest - 2)) * 100)}%.` },
+      { phase: "DAY 18 · SELL",
+        q: `Your candle sells at $${P5}. Which channel earns the most this month?`,
+        facts: `Marketplace: 10% + $0.30 per order · own site: 3% payment fee + <b>$15</b>/month · craft fair: no fees, <b>$70</b> stand · cost <b>${money(cost)}</b> per candle.`,
+        choices: ch.map((c, i) => [c.label, i === 0 ? 2 : i === 1 ? 1 : 0]),
+        why: `Compare profit, not sales: ${ch.map((c) => `${c.label.split(" (")[0]} <b>${money(c.v)}</b>`).join(" · ")}.` },
+      { phase: "DAY 22 · SHIP",
+        q: "An order comes in. Which postage should you pick?",
+        facts: "Packed candle: <b>520 g</b>, <b>9 cm</b> tall.",
+        choices: [["Small parcel · $3.40 · up to 2 kg", 2], ["Medium parcel · $5.80 · up to 20 kg", 1],
+                  ["Large letter · $2.10 · up to 750 g, max 2.5 cm thick", 0], ["Express courier · $9.50", 1]],
+        why: "Pick the <b>cheapest option the parcel actually fits</b>. 9 cm is too thick for a large letter, so the small parcel wins. Medium and express work, but cost more." },
+      { phase: "DAY 30 · BREAK-EVEN",
+        q: "How many marketplace sales until the melting pot has paid for itself?",
+        facts: `Melting pot: <b>$${pot}</b> · profit per order at $${P}: <b>${money(profit)}</b>.`,
+        choices: [[`${breakEven} sales`, 2], [`${Math.ceil(pot / P)} sales`, 0], [`${pot} sales`, 0], [`${breakEven + 3} sales`, 1]],
+        why: `$${pot} ÷ ${money(profit)} = ${(pot / profit).toFixed(1)}, so <b>${breakEven} sales</b>. Divide by the profit per sale, not by the price.` },
+    ].map((t) => {   // keep labels unique
+      const seen = new Set();
+      t.choices = t.choices.filter(([l]) => (seen.has(l) ? false : seen.add(l)));
+      return t;
+    });
+  }
+
+  function show() {
+    const t = tasks[idx]; answered = false;
+    $("phase").textContent = t.phase;
+    $("q").textContent = t.q;
+    $("facts").innerHTML = t.facts;
+    $("why").innerHTML = ""; $("next").hidden = true;
+    $("step").textContent = `${idx + 1}/${tasks.length}`;
+    $("choices").innerHTML = "";
+    Arcade.shuffle([...t.choices]).forEach(([label, grade]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice"; b.textContent = label; b.dataset.g = grade;
+      b.addEventListener("click", () => pick(b));
+      $("choices").appendChild(b);
+    });
+    $("choices").firstElementChild.focus({ preventScroll: true });
+  }
+
+  function pick(b) {
+    if (answered) return;
+    answered = true;
+    const g = Number(b.dataset.g);
+    [...$("choices").children].forEach((c) => { if (c.dataset.g === "2") c.classList.add("right"); });
+    if (g === 2) { score += 100; Arcade.sfx.ok(); }
+    else if (g === 1) { score += 50; b.classList.add("okish"); Arcade.sfx.tick(); }
+    else { lives--; b.classList.add("wrong"); Arcade.sfx.ko(); Arcade.shake($("stage")); }
+    $("score").textContent = score;
+    $("lives").textContent = "♥".repeat(lives) + "·".repeat(3 - lives);
+    $("why").innerHTML = (g === 2 ? "✅ " : g === 1 ? "🟡 Works, but not the best. " : "❌ ") + tasks[idx].why;
+    $("next").textContent = lives && idx < tasks.length - 1 ? "Next →" : "See results →";
+    $("next").hidden = false; $("next").focus();
+  }
+
+  $("next").addEventListener("click", () => {
+    if (!lives || idx === tasks.length - 1) return end();
+    idx++; show();
+  });
+
+  function start() {
+    tasks = buildTasks(); idx = 0; score = 0; lives = 3;
+    $("score").textContent = 0; $("lives").textContent = "♥♥♥";
+    $("start").hidden = true; $("over").hidden = true;
+    Arcade.sfx.start(); show();
+  }
+
+  function end() {
+    const done = lives > 0;
+    const bonus = done ? lives * 50 : 0;
+    score += bonus;
+    $("over-title").textContent = done ? "DAY 30: FIRST SALES!" : "OUT OF LIVES";
+    Arcade.gameOver($("over"), { game: GAME, score,
+      note: done ? `+${bonus} bonus for ${lives} ${lives > 1 ? "lives" : "life"} left.` : "Tip: divide every pack, and always count the fees." });
+    $("best").textContent = Arcade.best(GAME);
+  }
+
+  $("go").addEventListener("click", start);
+  $("again").addEventListener("click", start);
+})();
+</script>
+</body>
+</html>

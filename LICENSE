@@ -1,6 +1,11 @@
-MIT License
+MIT License (code only, see NOTICE.md)
 
 Copyright (c) 2027 Angéline Poitout
+
+This license covers the source code of this repository: the HTML structure,
+CSS and JavaScript logic. It does NOT cover the content and brand listed in
+NOTICE.md (game names, questions, scenarios, texts, the Skillxgames name and
+the mascot artwork), which remain all rights reserved.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,6 +24,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-The Skillxgames name and the mascot artwork (assets/mascot.png) are not covered
-by this license and remain the property of their owner.

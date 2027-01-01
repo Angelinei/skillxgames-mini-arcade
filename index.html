@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Skillxgames Mini Arcade</title>
-  <meta name="description" content="4 tiny open-source browser games for sharp minds, by Skillxgames. Play free, no sign-up.">
+  <meta name="description" content="Lite versions of Skillxgames games: Compound Climb, Emoji Decoder, Side Hustle Sprint. Play free in your browser, no sign-up.">
   <meta property="og:title" content="Skillxgames Mini Arcade">
-  <meta property="og:description" content="4 tiny games for sharp minds. Play free in your browser.">
+  <meta property="og:description" content="Lite versions of real Skillxgames games. Play free in your browser.">
   <meta property="og:image" content="assets/preview.png">
   <link rel="icon" href="assets/mascot.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,6 +37,8 @@
     .card::before { content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 6px; border-radius: 0 0 4px 4px; background: var(--c); }
     .card:hover, .card:focus-visible { transform: translateY(-4px); border-color: var(--c); outline: none; }
     .card .icon { font-size: 34px; }
+    .card .ribbon { position: absolute; top: 18px; right: 16px; font: 800 11px var(--mono); letter-spacing: 1px; background: var(--yellow); color: #1b1433; padding: 4px 8px; border-radius: 6px; }
+    .card.star { background: linear-gradient(160deg, rgba(59,232,176,.14), var(--panel) 55%); }
     .card h3 { font-family: var(--pixel); font-size: 13px; line-height: 1.5; margin: 0; }
     .card p { margin: 0; color: var(--muted); line-height: 1.45; font-size: 15px; }
     .card .meta { margin-top: auto; display: flex; justify-content: space-between; font: 700 12px var(--mono); letter-spacing: 1px; color: var(--c); }
@@ -64,7 +66,7 @@
     <div>
       <span class="tag">▶ PRESS START</span>
       <h1>SKILLXGAMES<br><em>MINI ARCADE</em></h1>
-      <p>4 tiny games for sharp minds. Free, no sign-up, open source. Pick one and beat your high score.</p>
+      <p>Lite versions of real Skillxgames games, free in your browser, no sign-up. Start with our star game, then beat your high score.</p>
     </div>
     <img src="assets/mascot.png" alt="The Skillxgames mascot waving, with a headset and a laptop">
   </header>
@@ -72,35 +74,36 @@
   <div class="section"><i></i><h2>CHOOSE A GAME</h2><hr></div>
 
   <nav class="games" aria-label="Games">
-    <a class="card" href="games/math-blitz.html" style="--c: var(--mint)">
-      <span class="icon" aria-hidden="true">➗</span>
-      <h3>MATH BLITZ</h3>
-      <p>60 seconds of mental math. Keep the combo alive.</p>
-      <span class="meta"><span>MENTAL MATH</span><span data-best="math-blitz"></span></span>
+    <a class="card star" href="games/compound-climb.html" style="--c: var(--mint)">
+      <span class="ribbon">★ STAR GAME</span>
+      <span class="icon" aria-hidden="true">📈</span>
+      <h3>COMPOUND CLIMB</h3>
+      <p>Invest early, late or not at all. Grow three lives over 40 years and beat the inflation monster.</p>
+      <span class="meta"><span>MONEY SENSE</span><span data-best="compound-climb"></span></span>
+    </a>
+    <a class="card" href="games/emoji-decoder.html" style="--c: var(--pink)">
+      <span class="icon" aria-hidden="true">🫠</span>
+      <h3>EMOJI DECODER</h3>
+      <p>🙃 🫡 💀: what do they really mean? Match each emoji fast.</p>
+      <span class="meta"><span>ONLINE TONE</span><span data-best="emoji-decoder"></span></span>
+    </a>
+    <a class="card" href="games/side-hustle-sprint.html" style="--c: var(--yellow)">
+      <span class="icon" aria-hidden="true">🕯️</span>
+      <h3>SIDE HUSTLE SPRINT</h3>
+      <p>Turn a candle hobby into first sales in 30 days: price it, post it, ship it.</p>
+      <span class="meta"><span>SMALL BUSINESS</span><span data-best="side-hustle-sprint"></span></span>
     </a>
     <a class="card" href="games/memory-grid.html" style="--c: var(--violet)">
       <span class="icon" aria-hidden="true">🧠</span>
       <h3>MEMORY GRID</h3>
-      <p>Remember the glowing tiles. The grid keeps growing.</p>
+      <p>Bonus: remember the glowing tiles. The grid keeps growing.</p>
       <span class="meta"><span>MEMORY</span><span data-best="memory-grid"></span></span>
-    </a>
-    <a class="card" href="games/color-clash.html" style="--c: var(--pink)">
-      <span class="icon" aria-hidden="true">🎨</span>
-      <h3>COLOR CLASH</h3>
-      <p>Tap the ink, not the word. Your brain will protest.</p>
-      <span class="meta"><span>FOCUS</span><span data-best="color-clash"></span></span>
-    </a>
-    <a class="card" href="games/pattern-hunter.html" style="--c: var(--yellow)">
-      <span class="icon" aria-hidden="true">🔢</span>
-      <h3>PATTERN HUNTER</h3>
-      <p>Crack the number rule and find what comes next.</p>
-      <span class="meta"><span>LOGIC</span><span data-best="pattern-hunter"></span></span>
     </a>
   </nav>
 
   <section class="more">
     <div>
-      <b>WANT MORE? 285 GAMES ARE WAITING.</b>
+      <b>WANT THE FULL GAMES? 289 ARE WAITING.</b>
       <p>A community, a feed, records for everything… and a pixel dragon to adopt.</p>
     </div>
     <a class="btn pink" href="https://skillxgames.com/">Play on Skillxgames →</a>
@@ -108,7 +111,7 @@
 
   <footer>
     Made with ♥ by <a href="https://github.com/Angelinei">Angéline Poitout</a> ·
-    <a href="https://github.com/Angelinei/skillxgames-mini-arcade">source code</a> (MIT) ·
+    <a href="https://github.com/Angelinei/skillxgames-mini-arcade">source code</a> (code MIT · content &amp; brand © Skillxgames) ·
     <a href="https://www.youtube.com/@skillxgames">YouTube</a><br>
     Small games, sharp minds.
   </footer>
