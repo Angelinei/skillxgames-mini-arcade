@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Emoji Decoder Lite · Skillxgames Mini Arcade</title>
+  <meta name="description" content="🫠 🙃 🫡: what do they really mean? Match each emoji fast. A lite version of the Skillxgames quick game.">
+  <link rel="icon" href="../assets/mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/arcade.css">
+  <style>
+    .emoji { font-size: clamp(72px, 18vw, 110px); line-height: 1.1; min-height: 120px; }
+    .lvl { font: 700 13px var(--mono); letter-spacing: 2px; color: var(--muted); }
+    .choices { display: grid; grid-template-columns: repeat(2, minmax(140px, 1fr)); gap: 12px; width: min(100%, 520px); }
+    .choice {
+      display: flex; align-items: center; gap: 10px; text-align: left; padding: 14px 16px; border-radius: 14px; cursor: pointer;
+      background: var(--panel-2); border: 2px solid var(--line); color: var(--ink); font: 600 16px var(--sans); line-height: 1.3;
+    }
+    .choice kbd { flex: none; color: var(--muted); font: 700 12px var(--mono); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
+    .choice.right { background: var(--mint); color: #1b1433; border-color: var(--mint); }
+    .choice.wrong { background: var(--red); border-color: var(--red); }
+    @media (max-width: 480px) { .choices { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="../index.html">← ARCADE</a>
+    <button class="icon-btn" id="mute" type="button"></button>
+  </div>
+
+  <main class="game">
+    <h1>EMOJI DECODER <span style="color:var(--mint)">LITE</span></h1>
+    <p class="skill">Quick game · words & knowledge · reading tone online</p>
+    <div class="hud">
+      <div class="stat"><b id="score">0</b><span>score</span></div>
+      <div class="stat"><b id="mult">x1</b><span>streak bonus</span></div>
+      <div class="stat"><b id="time">60</b><span>seconds</span></div>
+      <div class="stat"><b id="best">0</b><span>best</span></div>
+    </div>
+    <div class="timebar" id="bar"><i></i></div>
+
+    <div class="stage">
+      <div class="lvl" id="lvl">LEVEL 1</div>
+      <div class="emoji" id="emoji" role="img" aria-live="polite"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+
+    <section class="screen" id="start">
+      <img src="../assets/mascot.png" alt="">
+      <h2>EMOJI DECODER</h2>
+      <p>An emoji appears with four meanings. Pick the way most people use it online, before the minute runs out. 6 right answers unlock level 2, 14 unlock level 3. Four in a row doubles your points. A wrong answer costs 2 seconds. Keys 1 to 4 work too.</p>
+      <button class="btn" id="go" type="button">▶ Press start</button>
+    </section>
+
+    <section class="screen" id="over" hidden>
+      <h2>TIME'S UP!</h2>
+      <div class="big" data-score>0</div>
+      <p><span data-label>points</span> · best <b data-best>0</b></p>
+      <div class="newbest" data-newbest hidden>★ NEW HIGH SCORE ★</div>
+      <p data-note></p>
+      <div class="row">
+        <button class="btn" id="again" type="button">↻ Play again</button>
+        <a class="btn pink" href="https://skillxgames.com/play/emoji-decoder">Full game</a>
+      </div>
+    </section>
+  </main>
+
+  <p class="cta">This is a lite demo. The full <a href="https://skillxgames.com/play/emoji-decoder">Emoji Decoder</a> and 288 more games are on Skillxgames.</p>
+</div>
+
+<script src="../js/arcade.js"></script>
+<script>
+(() => {
+  const GAME = "emoji-decoder";
+  const $ = (id) => document.getElementById(id);
+  // [emoji, spoken name, most common meaning online]
+  const LEVELS = [
+    [
+      ["😂", "face with tears of joy", "That's so funny"],
+      ["👍", "thumbs up", "OK, sounds good"],
+      ["🙏", "folded hands", "Please / thank you"],
+      ["🔥", "fire", "This is amazing"],
+      ["😴", "sleeping face", "So boring / so tired"],
+      ["🤔", "thinking face", "Hmm, I'm not sure"],
+      ["👀", "eyes", "I'm curious, tell me more"],
+      ["🎉", "party popper", "Congrats, let's celebrate"],
+      ["🤷", "person shrugging", "I don't know / whatever"],
+      ["😎", "smiling face with sunglasses", "Feeling cool and confident"],
+    ],
+    [
+      ["🙃", "upside-down face", "Irony: things are not fine"],
+      ["🫠", "melting face", "Embarrassed, dying inside"],
+      ["🫡", "saluting face", "Yes boss, on it"],
+      ["💀", "skull", "I'm dead (laughing)"],
+      ["😬", "grimacing face", "Yikes, that's awkward"],
+      ["🙄", "face with rolling eyes", "Ugh, so annoying"],
+      ["😅", "grinning face with sweat", "Phew, nervous laugh"],
+      ["🥲", "smiling face with tear", "Smiling through the pain"],
+      ["🤡", "clown face", "I feel so foolish"],
+      ["🫶", "heart hands", "Love and thanks"],
+    ],
+    [
+      ["🐐", "goat", "Greatest of all time"],
+      ["🚩", "triangular flag", "Warning sign, red flag"],
+      ["🍿", "popcorn", "Watching the drama unfold"],
+      ["☕", "hot beverage", "Spill the gossip"],
+      ["🫣", "face with peeking eye", "I can't watch, but I'm peeking"],
+      ["🧢", "billed cap", "That's a lie"],
+      ["🗿", "moai", "Deadpan, no reaction"],
+      ["💅", "nail polish", "Unbothered and fabulous"],
+      ["🥹", "face holding back tears", "So touched, I could cry"],
+      ["📈", "chart increasing", "Things are going up"],
+    ],
+  ];
+  const ALL = LEVELS.flat();
+  let score, streak, right, wrong, level, current, shownAt, used, playing = false, clock = null;
+
+  Arcade.muteButton($("mute"));
+  $("best").textContent = Arcade.best(GAME);
+
+  const mult = () => Math.min(4, 1 + Math.floor(streak / 4));
+
+  function next() {
+    level = right >= 14 ? 3 : right >= 6 ? 2 : 1;
+    $("lvl").textContent = `LEVEL ${level}`;
+    let pool = LEVELS[level - 1].filter((e) => !used.has(e[0]));
+    if (!pool.length) { LEVELS[level - 1].forEach((e) => used.delete(e[0])); pool = LEVELS[level - 1]; }
+    current = Arcade.pick(pool); used.add(current[0]);
+    const wrongs = Arcade.shuffle(ALL.filter((e) => e !== current)).slice(0, 3).map((e) => e[2]);
+    const opts = Arcade.shuffle([current[2], ...wrongs]);
+    $("emoji").textContent = current[0];
+    $("emoji").setAttribute("aria-label", current[1]);
+    $("choices").innerHTML = "";
+    opts.forEach((t, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice"; b.dataset.t = t;
+      b.innerHTML = `<kbd>${i + 1}</kbd><span></span>`; b.querySelector("span").textContent = t;
+      b.addEventListener("click", () => answer(b));
+      $("choices").appendChild(b);
+    });
+    shownAt = performance.now();
+    playing = true;
+  }
+
+  function answer(btn) {
+    if (!playing) return;
+    playing = false;
+    const ok = btn.dataset.t === current[2];
+    [...$("choices").children].find((b) => b.dataset.t === current[2]).classList.add("right");
+    if (ok) {
+      streak++; right++;
+      const speed = Math.max(0, 5 - Math.floor((performance.now() - shownAt) / 1000));  // up to +5 for speed
+      const pts = ([10, 15, 20][level - 1] + speed) * mult();
+      score += pts;
+      $("feedback").className = "feedback ok"; $("feedback").textContent = `+${pts}` + (mult() > 1 ? `  ·  x${mult()} STREAK` : "");
+      Arcade.sfx.ok(); Arcade.pop($("emoji"));
+    } else {
+      btn.classList.add("wrong"); streak = 0; wrong++; clock.sub(2);
+      $("feedback").className = "feedback ko"; $("feedback").textContent = "−2 SECONDS";
+      Arcade.sfx.ko(); Arcade.shake($("emoji"));
+    }
+    $("score").textContent = score; $("mult").textContent = "x" + mult();
+    setTimeout(() => { if (clock && !ended) next(); }, ok ? 450 : 900);
+  }
+
+  let ended = false;
+  document.addEventListener("keydown", (e) => {
+    if (/^[1-4]$/.test(e.key) && playing) answer($("choices").children[Number(e.key) - 1]);
+  });
+
+  function start() {
+    score = 0; streak = 0; right = 0; wrong = 0; used = new Set(); ended = false;
+    $("score").textContent = 0; $("mult").textContent = "x1"; $("feedback").textContent = "";
+    $("start").hidden = true; $("over").hidden = true;
+    Arcade.sfx.start(); next();
+    clock = Arcade.timer(60, $("bar"), (s) => { $("time").textContent = Math.max(0, s); }, end);
+  }
+
+  function end() {
+    ended = true; playing = false;
+    const acc = right + wrong ? Math.round((100 * right) / (right + wrong)) : 0;
+    Arcade.gameOver($("over"), { game: GAME, score, note: `${right} decoded · ${acc}% accuracy · reached level ${level}` });
+    $("best").textContent = Arcade.best(GAME);
+  }
+
+  $("go").addEventListener("click", start);
+  $("again").addEventListener("click", start);
+})();
+</script>
+</body>
+</html>
